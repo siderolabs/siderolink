@@ -163,6 +163,18 @@ func (suite *SinkSuite) TestPublish() {
 	suite.Require().Equal([]string{"bar:123"}, suite.state.ServerEndpoints)
 }
 
+func (suite *SinkSuite) TestPublishEmptyRequest() {
+	conn, err := grpc.NewClient(fmt.Sprintf("unix://%s", suite.sock), grpc.WithTransportCredentials(insecure.NewCredentials()))
+	suite.Require().NoError(err)
+
+	defer conn.Close() //nolint:errcheck
+
+	client := eventsapi.NewEventSinkServiceClient(conn)
+
+	_, err = client.Publish(suite.T().Context(), &eventsapi.EventRequest{})
+	suite.Require().NoError(err)
+}
+
 func TestSinkSuite(t *testing.T) {
 	suite.Run(t, &SinkSuite{})
 }

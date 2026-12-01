@@ -42,7 +42,7 @@ func NewSink(a Adapter, supportedTypes []proto.Message) *Sink {
 // Publish implements events.EventSinkServiceServer.
 func (s *Sink) Publish(ctx context.Context, e *events.EventRequest) (*events.EventResponse, error) {
 	var (
-		typeURL = e.Data.TypeUrl
+		typeURL = e.GetData().GetTypeUrl()
 		res     = &events.EventResponse{}
 	)
 
