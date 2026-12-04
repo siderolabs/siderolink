@@ -37,8 +37,10 @@ type ProvisionRequest struct {
 	TalosVersion *string `protobuf:"bytes,5,opt,name=talos_version,json=talosVersion,proto3,oneof" json:"talos_version,omitempty"`
 	// Wireguard over GRPC tunnel request
 	WireguardOverGrpc *bool `protobuf:"varint,6,opt,name=wireguard_over_grpc,json=wireguardOverGrpc,proto3,oneof" json:"wireguard_over_grpc,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Node supports Wireguard pre-shared key.
+	PresharedKeySupported *bool `protobuf:"varint,7,opt,name=preshared_key_supported,json=presharedKeySupported,proto3,oneof" json:"preshared_key_supported,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *ProvisionRequest) Reset() {
@@ -113,6 +115,13 @@ func (x *ProvisionRequest) GetWireguardOverGrpc() bool {
 	return false
 }
 
+func (x *ProvisionRequest) GetPresharedKeySupported() bool {
+	if x != nil && x.PresharedKeySupported != nil {
+		return *x.PresharedKeySupported
+	}
+	return false
+}
+
 type ProvisionResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Server Wireguard endpoint IP and port.
@@ -125,8 +134,10 @@ type ProvisionResponse struct {
 	ServerAddress string `protobuf:"bytes,5,opt,name=server_address,json=serverAddress,proto3" json:"server_address,omitempty"`
 	// Virtual peer address:port in case of Wireguard over GRPC.
 	GrpcPeerAddrPort string `protobuf:"bytes,6,opt,name=grpc_peer_addr_port,json=grpcPeerAddrPort,proto3" json:"grpc_peer_addr_port,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Wireguard pre-shared key encoded as string, empty if not used.
+	PresharedKey  string `protobuf:"bytes,7,opt,name=preshared_key,json=presharedKey,proto3" json:"preshared_key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ProvisionResponse) Reset() {
@@ -194,11 +205,18 @@ func (x *ProvisionResponse) GetGrpcPeerAddrPort() string {
 	return ""
 }
 
+func (x *ProvisionResponse) GetPresharedKey() string {
+	if x != nil {
+		return x.PresharedKey
+	}
+	return ""
+}
+
 var File_siderolink_provision_proto protoreflect.FileDescriptor
 
 const file_siderolink_provision_proto_rawDesc = "" +
 	"\n" +
-	"\x1asiderolink/provision.proto\x12\vsidero.link\"\xda\x02\n" +
+	"\x1asiderolink/provision.proto\x12\vsidero.link\"\xb3\x03\n" +
 	"\x10ProvisionRequest\x12\x1b\n" +
 	"\tnode_uuid\x18\x01 \x01(\tR\bnodeUuid\x12&\n" +
 	"\x0fnode_public_key\x18\x02 \x01(\tR\rnodePublicKey\x12\"\n" +
@@ -206,17 +224,20 @@ const file_siderolink_provision_proto_rawDesc = "" +
 	"join_token\x18\x03 \x01(\tH\x00R\tjoinToken\x88\x01\x01\x12/\n" +
 	"\x11node_unique_token\x18\x04 \x01(\tH\x01R\x0fnodeUniqueToken\x88\x01\x01\x12(\n" +
 	"\rtalos_version\x18\x05 \x01(\tH\x02R\ftalosVersion\x88\x01\x01\x123\n" +
-	"\x13wireguard_over_grpc\x18\x06 \x01(\bH\x03R\x11wireguardOverGrpc\x88\x01\x01B\r\n" +
+	"\x13wireguard_over_grpc\x18\x06 \x01(\bH\x03R\x11wireguardOverGrpc\x88\x01\x01\x12;\n" +
+	"\x17preshared_key_supported\x18\a \x01(\bH\x04R\x15presharedKeySupported\x88\x01\x01B\r\n" +
 	"\v_join_tokenB\x14\n" +
 	"\x12_node_unique_tokenB\x10\n" +
 	"\x0e_talos_versionB\x16\n" +
-	"\x14_wireguard_over_grpc\"\xee\x01\n" +
+	"\x14_wireguard_over_grpcB\x1a\n" +
+	"\x18_preshared_key_supported\"\x93\x02\n" +
 	"\x11ProvisionResponse\x12'\n" +
 	"\x0fserver_endpoint\x18\x01 \x03(\tR\x0eserverEndpoint\x12*\n" +
 	"\x11server_public_key\x18\x03 \x01(\tR\x0fserverPublicKey\x12.\n" +
 	"\x13node_address_prefix\x18\x04 \x01(\tR\x11nodeAddressPrefix\x12%\n" +
 	"\x0eserver_address\x18\x05 \x01(\tR\rserverAddress\x12-\n" +
-	"\x13grpc_peer_addr_port\x18\x06 \x01(\tR\x10grpcPeerAddrPort2^\n" +
+	"\x13grpc_peer_addr_port\x18\x06 \x01(\tR\x10grpcPeerAddrPort\x12#\n" +
+	"\rpreshared_key\x18\a \x01(\tR\fpresharedKey2^\n" +
 	"\x10ProvisionService\x12J\n" +
 	"\tProvision\x12\x1d.sidero.link.ProvisionRequest\x1a\x1e.sidero.link.ProvisionResponseB4Z2github.com/siderolabs/siderolink/api/siderolink/pbb\x06proto3"
 

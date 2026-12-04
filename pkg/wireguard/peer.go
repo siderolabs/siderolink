@@ -30,4 +30,6 @@ type PeerEvent struct {
 	PersistentKeepAliveInterval *time.Duration
 
 	VirtualAddr netip.Addr
+
+	PresharedKey *wgtypes.Key
 }

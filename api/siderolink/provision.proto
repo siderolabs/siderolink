@@ -25,6 +25,8 @@ message ProvisionRequest {
     optional string talos_version = 5;
     // Wireguard over GRPC tunnel request
     optional bool wireguard_over_grpc = 6;
+    // Node supports Wireguard pre-shared key.
+    optional bool preshared_key_supported = 7;
 }
 
 message ProvisionResponse {
@@ -38,4 +40,6 @@ message ProvisionResponse {
     string server_address = 5;
     // Virtual peer address:port in case of Wireguard over GRPC.
     string grpc_peer_addr_port = 6;
+    // Wireguard pre-shared key encoded as string, empty if not used.
+    string preshared_key = 7;
 }

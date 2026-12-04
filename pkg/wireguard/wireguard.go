@@ -533,6 +533,7 @@ func PrepareDeviceConfig(peerEvents []PeerEvent, oldCfg *wgtypes.Device, userHan
 				*netipx.PrefixIPNet(netip.PrefixFrom(peerEvent.Address, peerEvent.Address.BitLen())),
 			}
 			peerCfg.PersistentKeepaliveInterval = peerEvent.PersistentKeepAliveInterval
+			peerCfg.PresharedKey = peerEvent.PresharedKey
 
 			if peerEvent.Endpoint != "" {
 				ip, parseErr := netip.ParseAddrPort(peerEvent.Endpoint)
@@ -578,8 +579,9 @@ func checkDuplicateUpdates(seq iter.Seq[PeerEvent], oldCfg *wgtypes.Device, logg
 				}
 
 				if prefix, ok := netipx.FromStdIPNet(&oldPeer.AllowedIPs[0]); ok {
-					if prefix.Addr() == peerEvent.Address && // check address match & keepalive settings match
-						(peerEvent.PersistentKeepAliveInterval == nil || pointer.SafeDeref(peerEvent.PersistentKeepAliveInterval) == oldPeer.PersistentKeepaliveInterval) {
+					if prefix.Addr() == peerEvent.Address && // check address match & keepalive & pre-shared key settings match
+						(peerEvent.PersistentKeepAliveInterval == nil || pointer.SafeDeref(peerEvent.PersistentKeepAliveInterval) == oldPeer.PersistentKeepaliveInterval) &&
+						(peerEvent.PresharedKey == nil || *peerEvent.PresharedKey == oldPeer.PresharedKey) {
 						// skip the update
 						logger.Info("skipping peer update", zap.String("public_key", pubKey))
 

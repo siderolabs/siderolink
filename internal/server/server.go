@@ -84,11 +84,23 @@ func (srv *Server) Provision(_ context.Context, req *pb.ProvisionRequest) (*pb.P
 		}
 	}
 
+	var presharedKey *wgtypes.Key
+
+	if req.GetPresharedKeySupported() {
+		key, keyErr := wgtypes.GenerateKey()
+		if keyErr != nil {
+			return nil, status.Error(codes.Internal, fmt.Sprintf("error generating pre-shared key: %s", keyErr))
+		}
+
+		presharedKey = &key
+	}
+
 	srv.eventCh <- wireguard.PeerEvent{
 		PubKey:                      pubKey,
 		Address:                     nodeAddress.Addr(),
 		PersistentKeepAliveInterval: pointer.To(wireguard.RecommendedPersistentKeepAliveInterval),
 		VirtualAddr:                 virtualNode.Addr(),
+		PresharedKey:                presharedKey,
 	}
 
 	var (
@@ -114,11 +126,17 @@ func (srv *Server) Provision(_ context.Context, req *pb.ProvisionRequest) (*pb.P
 		zap.String("server_address", srv.cfg.ServerAddress.String()),
 	)
 
-	return &pb.ProvisionResponse{
+	resp := &pb.ProvisionResponse{
 		ServerEndpoint:    pb.MakeEndpoints(ep),
 		ServerPublicKey:   srv.cfg.ServerPublicKey.String(),
 		NodeAddressPrefix: nodeAddress.String(),
 		ServerAddress:     srv.cfg.ServerAddress.String(),
 		GrpcPeerAddrPort:  grpcPeerAddrPort,
-	}, nil
+	}
+
+	if presharedKey != nil {
+		resp.PresharedKey = presharedKey.String()
+	}
+
+	return resp, nil
 }

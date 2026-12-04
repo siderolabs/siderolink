@@ -317,6 +317,68 @@ func TestPrepareDeviceConfig(t *testing.T) {
 			expectedCfgs: nil,
 			check:        check.NoError(),
 		},
+		"preshared key changed": {
+			peerEvents: []wireguard.PeerEvent{
+				{
+					PubKey:                      keys[0].PublicKey(),
+					Address:                     addresses1[0],
+					PersistentKeepAliveInterval: new(persistentKeepaliveInterval),
+					PresharedKey:                new(keys[1]),
+				},
+			},
+			oldCfg: &wgtypes.Device{
+				Name: "if9",
+				Type: wgtypes.Userspace,
+				Peers: []wgtypes.Peer{
+					{
+						PublicKey:                   keys[0].PublicKey(),
+						PersistentKeepaliveInterval: persistentKeepaliveInterval,
+						PresharedKey:                keys[2],
+						AllowedIPs: []net.IPNet{
+							*netipx.PrefixIPNet(netip.PrefixFrom(addresses1[0], addresses1[0].BitLen())),
+						},
+					},
+				},
+			},
+			expectedCfgs: []wgtypes.PeerConfig{
+				{
+					PublicKey:                   keys[0].PublicKey(),
+					PersistentKeepaliveInterval: new(persistentKeepaliveInterval),
+					PresharedKey:                new(keys[1]),
+					ReplaceAllowedIPs:           true,
+					AllowedIPs: []net.IPNet{
+						*netipx.PrefixIPNet(netip.PrefixFrom(addresses1[0], addresses1[0].BitLen())),
+					},
+				},
+			},
+			check: check.NoError(),
+		},
+		"preshared key unchanged": {
+			peerEvents: []wireguard.PeerEvent{
+				{
+					PubKey:                      keys[0].PublicKey(),
+					Address:                     addresses1[0],
+					PersistentKeepAliveInterval: new(persistentKeepaliveInterval),
+					PresharedKey:                new(keys[1]),
+				},
+			},
+			oldCfg: &wgtypes.Device{
+				Name: "if9",
+				Type: wgtypes.Userspace,
+				Peers: []wgtypes.Peer{
+					{
+						PublicKey:                   keys[0].PublicKey(),
+						PersistentKeepaliveInterval: persistentKeepaliveInterval,
+						PresharedKey:                keys[1],
+						AllowedIPs: []net.IPNet{
+							*netipx.PrefixIPNet(netip.PrefixFrom(addresses1[0], addresses1[0].BitLen())),
+						},
+					},
+				},
+			},
+			expectedCfgs: nil,
+			check:        check.NoError(),
+		},
 	}
 
 	for name, test := range tests {
